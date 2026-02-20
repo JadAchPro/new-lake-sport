@@ -28,9 +28,7 @@
 }
 
 html {
-    scroll-behavior: smooth;
     font-size: 16px;
-    scroll-snap-type: y mandatory;
 }
 
 body {
@@ -54,9 +52,384 @@ a {
     text-decoration: none;
 }
 
-/* ---------- SCROLL SNAP ---------- */
-.snap-section {
-    scroll-snap-align: start;
+/* ---------- SCROLL SECTIONS ---------- */
+
+/* ---------- IMAGE CELLS ---------- */
+.cell-img {
+    position: relative;
+}
+
+.vb-img {
+    position: relative;
+}
+
+/* ---------- EFFET 3: MAGNETIC TILT (cursor) ---------- */
+.cell-img,
+.vb-img,
+.cta-img {
+    transition: transform 0.3s cubic-bezier(0.33, 1, 0.68, 1);
+    transform-style: preserve-3d;
+}
+
+/* ---------- EFFET 2: KINETIC TEXT — staggered word reveal ---------- */
+.title-word {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cell-title.revealed .title-word {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.cell-title.revealed .title-word:nth-child(1) { transition-delay: 0.1s; }
+.cell-title.revealed .title-word:nth-child(2) { transition-delay: 0.35s; }
+.cell-title.revealed .title-word:nth-child(3) { transition-delay: 0.6s; }
+
+/* Kinetic text on manifeste */
+.manifeste-content h2 {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.2s,
+                transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+}
+
+.manifeste-content.revealed h2 {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Kinetic text on section tags */
+.section-tag {
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.6s ease 0.1s, transform 0.6s ease 0.1s;
+}
+
+.revealed .section-tag,
+.section-tag.revealed {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* ---------- CUSTOM CURSOR ---------- */
+html.custom-cursor,
+html.custom-cursor * {
+    cursor: none !important;
+}
+
+.cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, background 0.2s;
+}
+
+.cursor-dot.hovering {
+    width: 14px;
+    height: 14px;
+    background: var(--white);
+    mix-blend-mode: difference;
+}
+
+/* ---------- PRELOADER ---------- */
+.preloader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--black);
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.preloader.done {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+body.loading {
+    overflow: hidden;
+}
+
+.preloader-text {
+    display: flex;
+    gap: 2px;
+}
+
+.preloader-text span {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    color: var(--cream);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.preloader-text span.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.preloader-space {
+    width: 12px;
+}
+
+.preloader-bar {
+    width: 160px;
+    height: 1px;
+    background: rgba(255,255,255,0.15);
+    overflow: hidden;
+}
+
+.preloader-bar-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- GRAIN OVERLAY ---------- */
+.grain-overlay {
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    pointer-events: none;
+    z-index: 9990;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain 0.5s steps(1) infinite;
+}
+
+@keyframes grain {
+    0%   { transform: translate(0, 0); }
+    20%  { transform: translate(-5%, -5%); }
+    40%  { transform: translate(5%, 5%); }
+    60%  { transform: translate(-2%, 3%); }
+    80%  { transform: translate(3%, -2%); }
+    100% { transform: translate(0, 0); }
+}
+
+/* ---------- PROGRESS LINE ---------- */
+.progress-line {
+    position: fixed;
+    left: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 30vh;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+}
+
+.progress-line.visible {
+    opacity: 1;
+}
+
+.progress-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--cream-dark);
+    flex-shrink: 0;
+}
+
+.progress-dot--top {
+    background: var(--red);
+}
+
+.progress-line-track {
+    width: 1px;
+    flex: 1;
+    background: var(--cream-dark);
+    overflow: hidden;
+}
+
+.progress-line-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--red);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.15s linear;
+}
+
+/* ---------- SPORT CHRONO ---------- */
+.chrono {
+    position: fixed;
+    bottom: 24px;
+    right: 12px;
+    z-index: 100;
+    pointer-events: none;
+    direction: ltr;
+    text-align: left;
+}
+
+.chrono-time {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--black-soft);
+    opacity: 0.35;
+    font-variant-numeric: tabular-nums;
+    display: inline-block;
+    width: 11ch;
+}
+
+.chrono-ms {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--red);
+    opacity: 0.5;
+}
+
+/* ---------- CURSOR LABEL ---------- */
+.cursor-label {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    font-family: var(--font-sans);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.2s;
+    white-space: nowrap;
+}
+
+.cursor-label.visible {
+    opacity: 1;
+}
+
+/* ---------- EFFET 4: RUNNING TEXT MARGINS ---------- */
+.margin-text {
+    position: fixed;
+    top: 0;
+    width: 20px;
+    height: 100vh;
+    z-index: 3;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+.margin-text.visible {
+    opacity: 0.4;
+}
+
+.margin-text span {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--black);
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    will-change: transform;
+}
+
+.margin-text--left {
+    left: 10px;
+}
+
+.margin-text--left span {
+    transform: rotate(180deg);
+}
+
+.margin-text--right {
+    right: 10px;
+}
+
+/* ---------- EFFET 2: MOTION BLUR ---------- */
+.motion-blur-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+    overflow: hidden;
+}
+
+.motion-streak {
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+    opacity: 0;
+    transition: opacity 0.15s;
+    will-change: transform, opacity;
+}
+
+/* Hide effects on mobile */
+@media (max-width: 768px) {
+    .cursor-dot,
+    .cursor-label {
+        display: none;
+    }
+
+    .progress-line {
+        display: none;
+    }
+
+    .chrono {
+        display: none;
+    }
+
+    .margin-text {
+        display: none;
+    }
+
+    .motion-blur-container {
+        display: none;
+    }
+}
+
+/* ---------- HERO PARALLAX ---------- */
+.hero-grid {
+    perspective: 1000px;
+}
+
+.grid-cell {
+    will-change: transform;
 }
 
 /* ---------- SCROLL REVEAL ---------- */
@@ -72,18 +445,30 @@ a {
     transform: translateY(0);
 }
 
-/* Stagger children */
-.grid-cell.reveal:nth-child(1) { transition-delay: 0.0s; }
-.grid-cell.reveal:nth-child(2) { transition-delay: 0.07s; }
-.grid-cell.reveal:nth-child(3) { transition-delay: 0.14s; }
-.grid-cell.reveal:nth-child(4) { transition-delay: 0.21s; }
-.grid-cell.reveal:nth-child(5) { transition-delay: 0.28s; }
-.grid-cell.reveal:nth-child(6) { transition-delay: 0.35s; }
-.grid-cell.reveal:nth-child(7) { transition-delay: 0.42s; }
-.grid-cell.reveal:nth-child(8) { transition-delay: 0.49s; }
-.grid-cell.reveal:nth-child(9) { transition-delay: 0.56s; }
-.grid-cell.reveal:nth-child(10) { transition-delay: 0.63s; }
-.grid-cell.reveal:nth-child(11) { transition-delay: 0.70s; }
+/* Hero grid cells: fade only, no movement */
+.grid-cell.reveal {
+    opacity: 0;
+    transform: none;
+    transition: opacity 1s ease;
+}
+
+.grid-cell.reveal.revealed {
+    opacity: 1;
+    transform: none;
+}
+
+/* Stagger hero cells with varied timing for organic feel */
+.grid-cell.reveal:nth-child(1)  { transition-delay: 0.1s;  transition-duration: 1.2s; }
+.grid-cell.reveal:nth-child(2)  { transition-delay: 0.4s;  transition-duration: 1s; }
+.grid-cell.reveal:nth-child(3)  { transition-delay: 0.2s;  transition-duration: 1.4s; }
+.grid-cell.reveal:nth-child(4)  { transition-delay: 0.6s;  transition-duration: 1.1s; }
+.grid-cell.reveal:nth-child(5)  { transition-delay: 0.3s;  transition-duration: 1.3s; }
+.grid-cell.reveal:nth-child(6)  { transition-delay: 0.5s;  transition-duration: 1s; }
+.grid-cell.reveal:nth-child(7)  { transition-delay: 0.15s; transition-duration: 1.2s; }
+.grid-cell.reveal:nth-child(8)  { transition-delay: 0.7s;  transition-duration: 1.1s; }
+.grid-cell.reveal:nth-child(9)  { transition-delay: 0.45s; transition-duration: 1.3s; }
+.grid-cell.reveal:nth-child(10) { transition-delay: 0.25s; transition-duration: 1.2s; }
+.grid-cell.reveal:nth-child(11) { transition-delay: 0.55s; transition-duration: 1s; }
 
 .service-card.reveal:nth-child(1) { transition-delay: 0.0s; }
 .service-card.reveal:nth-child(2) { transition-delay: 0.1s; }
@@ -348,12 +733,23 @@ a {
 }
 
 .scroll-indicator svg {
-    animation: bounce 2s infinite;
+    animation: arrowBounce 2s cubic-bezier(0.36, 0, 0.66, 1) infinite;
 }
 
-@keyframes bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(6px); }
+@keyframes arrowBounce {
+    0%, 100% { transform: translateY(0); opacity: 1; }
+    30% { transform: translateY(10px); opacity: 0.6; }
+    50% { transform: translateY(0); opacity: 1; }
+    70% { transform: translateY(5px); opacity: 0.8; }
+}
+
+.scroll-indicator span {
+    animation: fadeInOut 2s ease infinite;
+}
+
+@keyframes fadeInOut {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
 }
 
 /* ---------- SECTION TAG ---------- */
@@ -519,6 +915,32 @@ a {
 .service-card:hover .service-line {
     width: 48px;
 }
+
+/* ---------- IMAGE CURTAIN REVEAL ---------- */
+.cell-img::after,
+.vb-img::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--red);
+    transform: scaleX(1);
+    transform-origin: right;
+    transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1);
+    z-index: 2;
+}
+
+.cell-img.revealed::after,
+.vb-img.revealed::after {
+    transform: scaleX(0);
+}
+
+/* Stagger curtain delays — visual break */
+.vb-img:nth-child(1)::after { transition-delay: 0.1s; }
+.vb-img:nth-child(2)::after { transition-delay: 0.3s; }
+.vb-img:nth-child(3)::after { transition-delay: 0.5s; }
 
 /* ---------- VISUAL BREAK ---------- */
 .visual-break {
@@ -914,8 +1336,10 @@ a {
    RESPONSIVE — MOBILE (EDITORIAL REDESIGN)
    =========================================== */
 @media (max-width: 768px) {
-    html {
-        scroll-snap-type: none;
+    /* Faster curtain reveal on mobile */
+    .cell-img::after,
+    .vb-img::after {
+        transition-duration: 0.7s;
     }
 
     /* --- NAVBAR MOBILE --- */
