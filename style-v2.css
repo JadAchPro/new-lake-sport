@@ -1107,6 +1107,36 @@ body.loading {
     opacity: 0.15;
 }
 
+/* ---------- BALL TRANSITION ---------- */
+.ball-transition {
+    position: relative;
+    height: 60vh;
+    overflow: hidden;
+    background-color: var(--cream);
+}
+
+.ball-transition-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--white);
+    clip-path: inset(0 0 0 0);
+    z-index: 1;
+}
+
+.ball-transition-ball {
+    position: absolute;
+    top: 0;
+    width: 60vh;
+    height: 60vh;
+    object-fit: contain;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 24px rgba(0,0,0,0.25));
+}
+
 /* ---------- CTA SECTION ---------- */
 .cta-section {
     min-height: 100vh;

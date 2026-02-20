@@ -232,9 +232,10 @@
         </div>
     </section>
 
-    <!-- ============ SÉPARATEUR ============ -->
-    <div class="section-divider">
-        <div class="divider-line"></div>
+    <!-- ============ BALL TRANSITION ============ -->
+    <div class="ball-transition">
+        <div class="ball-transition-overlay"></div>
+        <img class="ball-transition-ball" src="brand_pic/baseball-nobg-Photoroom.png" alt="" aria-hidden="true">
     </div>
 
     <!-- ============ CTA CONTACT ============ -->
@@ -651,6 +652,54 @@
                     var y = scrollY * speeds[i];
                     cell.style.transform = 'translateY(' + y + 'px)';
                 });
+            }, { passive: true });
+        })();
+
+        /* ===== BALL TRANSITION ===== */
+        (function() {
+            var section = document.querySelector('.ball-transition');
+            var overlay = document.querySelector('.ball-transition-overlay');
+            var ball = document.querySelector('.ball-transition-ball');
+            if (!section || !overlay || !ball) return;
+
+            function buildClipPath(cx, cy, r) {
+                // Polygon that covers everything LEFT of the ball's curve
+                var points = ['0% 0%'];
+                // Top edge to just before the ball
+                points.push(cx + 'px 0%');
+                // Arc following the ball's right edge (top to bottom)
+                var steps = 20;
+                for (var i = 0; i <= steps; i++) {
+                    var angle = -Math.PI / 2 + (Math.PI * i / steps);
+                    var px = cx + r * Math.cos(angle);
+                    var py = cy + r * Math.sin(angle);
+                    points.push(px + 'px ' + py + 'px');
+                }
+                // Bottom edge back to left
+                points.push(cx + 'px 100%');
+                points.push('0% 100%');
+                return 'polygon(' + points.join(', ') + ')';
+            }
+
+            window.addEventListener('scroll', function() {
+                var rect = section.getBoundingClientRect();
+                var viewH = window.innerHeight;
+                var sectionH = section.offsetHeight;
+                var ballSize = sectionH;
+
+                var progress = (viewH - rect.top) / (viewH + sectionH);
+                progress = Math.max(0, Math.min(1, progress));
+
+                // Ball center X position
+                var ballCenterX = (1 - progress) * (window.innerWidth + ballSize) - ballSize / 2;
+                ball.style.left = (ballCenterX - ballSize / 2) + 'px';
+
+                // Ball rotates
+                var rotation = progress * 1080;
+                ball.style.transform = 'rotate(-' + rotation + 'deg)';
+
+                // Clip overlay following ball's circular edge
+                overlay.style.clipPath = buildClipPath(ballCenterX, sectionH / 2, ballSize / 2);
             }, { passive: true });
         })();
 
